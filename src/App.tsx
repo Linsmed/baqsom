@@ -25,6 +25,17 @@ const Manage = pick(() => import('./pages/Manage'), 'Manage');
 const Pay = pick(() => import('./pages/Pay'), 'Pay');
 const Receipt = pick(() => import('./pages/Pay'), 'Receipt');
 const Staff = pick(() => import('./pages/Staff'), 'Staff');
+const Stay = pick(() => import('./pages/Stay'), 'Stay');
+const Kiosk = pick(() => import('./pages/Stay'), 'Kiosk');
+const Shell = pick(() => import('./pages/staff/Shell'), 'Shell');
+const fd = () => import('./pages/staff/FrontDesk');
+const ops = () => import('./pages/staff/Ops');
+const adm = () => import('./pages/staff/Admin');
+const Calendar = pick(fd, 'Calendar'); const RoomBoard = pick(fd, 'RoomBoard'); const Bookings = pick(fd, 'Bookings'); const BookingDetail = pick(fd, 'BookingDetail');
+const Guests = pick(fd, 'Guests'); const NightAudit = pick(fd, 'NightAudit'); const Corporate = pick(fd, 'Corporate');
+const Tasks = pick(ops, 'Tasks'); const LostFound = pick(ops, 'LostFound'); const Pos = pick(ops, 'Pos'); const Kitchen = pick(ops, 'Kitchen');
+const MenuAdmin = pick(ops, 'MenuAdmin'); const Sales = pick(ops, 'Sales'); const Tickets = pick(ops, 'Tickets');
+const Messages = pick(adm, 'Messages'); const AuditLog = pick(adm, 'AuditLog'); const Feedback = pick(adm, 'Feedback'); const Inventory = pick(adm, 'Inventory'); const StaffPage = pick(adm, 'StaffPage');
 
 const NotFound = () => (
   <div><Title>Page not found</Title><Link to="/" className="btn-primary">Back to home</Link></div>
@@ -52,7 +63,18 @@ export default function App() {
           <Route path="/manage" element={<Manage />} />
           <Route path="/pay/:ref" element={<Pay />} />
           <Route path="/receipt/:ref/:pid" element={<Receipt />} />
-          <Route path="/staff" element={<Staff />} />
+          <Route path="/stay" element={<Stay />} />
+          <Route path="/kiosk" element={<Kiosk />} />
+          <Route path="/staff" element={<Shell />}>
+            <Route index element={<Staff />} />
+            <Route path="calendar" element={<Calendar />} /><Route path="rooms" element={<RoomBoard />} />
+            <Route path="bookings" element={<Bookings />} /><Route path="booking/:ref" element={<BookingDetail />} />
+            <Route path="guests" element={<Guests />} /><Route path="corporate" element={<Corporate />} /><Route path="nightaudit" element={<NightAudit />} />
+            <Route path="messages" element={<Messages />} /><Route path="tasks" element={<Tasks />} /><Route path="lostfound" element={<LostFound />} />
+            <Route path="pos" element={<Pos />} /><Route path="kitchen" element={<Kitchen />} /><Route path="menu" element={<MenuAdmin />} /><Route path="sales" element={<Sales />} />
+            <Route path="tickets" element={<Tickets />} /><Route path="inventory" element={<Inventory />} /><Route path="staff" element={<StaffPage />} />
+            <Route path="feedback" element={<Feedback />} /><Route path="audit" element={<AuditLog />} />
+          </Route>
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -1,4 +1,3 @@
-import { Link, Navigate } from 'react-router-dom';
 import { ROOMS, ROOM_TYPES, typeOf } from '../data';
 import { fmt, fmtDate, fmtTime, paidOf, todayISO } from '../lib';
 import { bookingTotal, useStore, type Role } from '../store';
@@ -53,8 +52,8 @@ function useStats() {
   const live = bookings.filter((b) => b.status === 'confirmed');
   const collected = payments.reduce((s, p) => s + (p.status === 'success' ? p.amount : p.status === 'refunded' ? -p.amount : 0), 0);
   const outstanding = live.reduce((s, b) => s + Math.max(0, bookingTotal(b).total - paidOf(payments, b.ref)), 0);
-  const inHouse = live.filter((b) => b.checkIn <= t && b.checkOut > t).length;
-  return { live, collected, outstanding, inHouse, arrivals: live.filter((b) => b.checkIn === t), departures: live.filter((b) => b.checkOut === t), t };
+  const inHouse = live.filter((b) => b.stage === 'in').length;
+  return { live, collected, outstanding, inHouse, arrivals: live.filter((b) => b.checkIn === t && !b.stage), departures: live.filter((b) => b.checkOut === t && b.stage === 'in'), t };
 }
 
 function Reception() {
@@ -86,7 +85,7 @@ function Manager({ owner }: { owner: boolean }) {
         <div className="card"><h3 className="mb-2 font-bold text-brand">Booking sources</h3>{sources.map(([k, v]) => <p key={k} className="flex justify-between py-1 text-sm"><span>{k}</span><b>{v}</b></p>)}</div>
         <div className="card"><h3 className="mb-2 font-bold text-brand">Booked value by room type</h3>{byType.map(([k, v]) => <p key={k} className="flex justify-between py-1 text-sm"><span>{k}</span><b>{fmt(v)}</b></p>)}</div>
       </div>
-      {owner ? <Notice kind="info">Owner view: expenses, power costs and staff performance arrive in the next phase.</Notice> : <>
+      {owner ? <Notice kind="info">Owner view: use the tabs above for sales, night audit, staff, complaints and the audit log.</Notice> : <>
         <h2 className="text-xl font-bold text-brand">Enquiries ({enquiries.length})</h2>
         <div className="card divide-y divide-line">{enquiries.slice(0, 5).map((e) => <div key={e.id} className="py-2 text-sm"><b>{e.kind}</b> · {e.name} · {e.phone} · {e.guests} guests<br /><span className="text-ink-muted">{e.message || 'No message'}</span></div>)}</div>
       </>}
@@ -96,29 +95,14 @@ function Manager({ owner }: { owner: boolean }) {
   );
 }
 
-const COMING: Record<'housekeeping' | 'restaurant' | 'maintenance', { title: string; items: string[] }> = {
-  housekeeping: { title: 'Housekeeping', items: ['Room 101: clean after checkout (sample)', 'Room 203: inspect before release (sample)', 'Lost and found: black umbrella (sample)'] },
-  restaurant: { title: 'Restaurant and bar', items: ['Table 4: 2 × Jollof rice with chicken (sample)', 'Room 201: breakfast order (sample)', 'Low stock: Chapman syrup (sample)'] },
-  maintenance: { title: 'Maintenance', items: ['Room 104: AC not cooling, high priority (sample)', 'Lobby: replace bulb, low priority (sample)', 'Generator service due Friday (sample)'] },
-};
-
 export function Staff() {
   const role = useStore((s) => s.role) as Role;
-  if (role === 'guest') return <Navigate to="/" replace />;
   const titles: Record<string, string> = { receptionist: 'Front desk', manager: 'Manager dashboard', owner: 'Owner dashboard' };
-  const c = role === 'housekeeping' || role === 'restaurant' || role === 'maintenance' ? COMING[role] : null;
   return (
     <div>
-      <Title sub={`Signed in as ${role} (demo role, no password).`}>{c ? c.title : titles[role]}</Title>
+      <Title sub={`Signed in as ${role} (demo role, no password).`}>{titles[role] ?? 'Dashboard'}</Title>
       {role === 'receptionist' && <Reception />}
       {(role === 'manager' || role === 'owner') && <Manager owner={role === 'owner'} />}
-      {c && (
-        <div className="space-y-4">
-          <Notice kind="info">Your tools are coming in the next phase. For now, here is a preview of sample items.</Notice>
-          <ul className="card divide-y divide-line">{c.items.map((i) => <li key={i} className="py-3">{i}</li>)}</ul>
-          <Link to="/" className="btn-outline">View public site</Link>
-        </div>
-      )}
     </div>
   );
 }

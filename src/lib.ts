@@ -9,6 +9,9 @@ export type Booking = {
   ref: string; roomId: string; typeId: string; guestName: string; phone: string; email: string;
   checkIn: string; checkOut: string; adults: number; children: number; addOns: string[];
   promo?: string; status: 'confirmed' | 'cancelled'; source: string; createdAt: string;
+  // Phase 2 (all optional so Phase 1 data still works)
+  stage?: 'in' | 'out'; rate?: number; corpId?: string; checkedInAt?: string; checkedOutAt?: string;
+  pre?: { name: string; phone: string; arrival: string; at: string };
 };
 export type Payment = {
   id: string; ref: string; method: string; kind: 'deposit' | 'full' | 'balance' | 'refund' | 'hotel';
@@ -74,3 +77,4 @@ export function refundFor(rate: number, paid: number, checkIn: string) {
 
 export const validPhone = (p: string) => /^(\+234|0)[789][01]\d{8}$/.test(p.replace(/[\s-]/g, ''));
 export const validEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+

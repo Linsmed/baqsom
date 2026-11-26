@@ -4,13 +4,14 @@ import { QRCodeSVG } from 'qrcode.react';
 import { ROOMS, ROOM_TYPES, typeOf } from '../data';
 import { addDays, calcPrice, fmt, fmtDate, freeRooms, nightsBetween, paidOf, promoPct, todayISO } from '../lib';
 import { bookingTotal, useStore } from '../store';
+import { sellable } from '../ops';
 import { SETTINGS, CANCELLATION_POLICY } from '../settings';
 import { Badge, Breakdown, Notice, Placeholder, Title } from '../components/ui';
 
 export function Book() {
   const [sp] = useSearchParams();
   const nav = useNavigate();
-  const { bookings, createBooking } = useStore();
+  const { bookings, createBooking, roomState } = useStore();
   const [inD, setIn] = useState(sp.get('in') || addDays(todayISO(), 1));
   const [outD, setOut] = useState(sp.get('out') || addDays(todayISO(), 3));
   const [adults, setAdults] = useState(+(sp.get('adults') || 2));
@@ -28,7 +29,7 @@ export function Book() {
   const nights = nightsBetween(inD, outD);
   const dateErr = inD < todayISO() ? 'Check-in cannot be in the past.' : nights < 1 ? 'Check-out must be after check-in.' : nights > SETTINGS.maxNights ? `Maximum stay is ${SETTINGS.maxNights} nights.` : '';
   const guests = adults + children;
-  const avail = (id: string) => (dateErr ? 0 : freeRooms(ROOMS, bookings, id, inD, outD).length);
+  const avail = (id: string) => (dateErr ? 0 : freeRooms(ROOMS.filter((r) => sellable(roomState[r.id], inD)), bookings, id, inD, outD).length);
 
   const applyPromo = () => {
     if (promoPct(promoIn) === undefined) { setPromo(undefined); setPromoErr('Invalid promo code. Try WELCOME10.'); }
@@ -182,3 +183,4 @@ export function Confirmation() {
     </div>
   );
 }
+

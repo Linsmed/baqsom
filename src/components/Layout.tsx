@@ -63,6 +63,7 @@ export default function Layout() {
               </select>
             </label>
             {role !== 'guest' && <Link to="/staff" className="font-semibold text-brand underline">My dashboard</Link>}
+            <Link to="/stay" className="font-semibold underline">My stay</Link>
             <Link to="/manage" className="hidden underline sm:inline">Manage booking</Link>
             <button onClick={toggleTheme} className="rounded-lg border border-line px-3 py-2" aria-label="Toggle dark mode">{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
             <button onClick={onReset} className="rounded-lg border border-line px-3 py-2">Reset demo</button>
@@ -101,3 +102,4 @@ export default function Layout() {
     </div>
   );
 }
+
