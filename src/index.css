@@ -1,0 +1,32 @@
+@import './theme.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-cream text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    @apply outline-none ring-2 ring-gold;
+  }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-base font-semibold transition min-h-[48px] disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark dark:text-cream; }
+  .btn-gold { @apply btn bg-gold text-brand-dark hover:opacity-90 dark:text-cream; }
+  .btn-outline { @apply btn border-2 border-brand text-brand hover:bg-brand-soft; }
+  .btn-danger { @apply btn border-2 border-red-600 text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950; }
+  .card { @apply rounded-2xl border border-line bg-surface p-5 shadow-sm; }
+  .input { @apply w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink min-h-[48px]; }
+  .label { @apply mb-1 block text-sm font-medium text-ink-muted; }
+  .container-x { @apply mx-auto w-full max-w-6xl px-4; }
+  .chip { @apply inline-block rounded-full px-3 py-1 text-xs font-semibold; }
+  .th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-ink-muted; }
+  .td { @apply px-3 py-2 text-sm; }
+}
+
+@media print {
+  body { background: white; color: black; }
+}

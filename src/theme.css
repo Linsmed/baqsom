@@ -1,0 +1,29 @@
+/*
+ * THEME FILE: edit the colours here (R G B values) and the whole site updates.
+ * tailwind.config.js maps these variables to class names (bg-brand, text-gold, ...).
+ */
+:root {
+  --brand: 15 74 53;        /* deep green */
+  --brand-dark: 8 48 34;
+  --brand-soft: 224 238 230;
+  --gold: 176 138 50;       /* gold (text-safe on cream) */
+  --gold-soft: 245 234 205;
+  --cream: 250 246 237;     /* page background */
+  --surface: 255 255 255;   /* cards */
+  --ink: 31 41 36;          /* body text */
+  --ink-muted: 98 110 103;
+  --line: 224 218 202;      /* borders */
+}
+
+.dark {
+  --brand: 74 160 122;
+  --brand-dark: 15 74 53;
+  --brand-soft: 24 52 40;
+  --gold: 214 176 88;
+  --gold-soft: 58 48 24;
+  --cream: 14 22 18;
+  --surface: 22 33 28;
+  --ink: 238 240 233;
+  --ink-muted: 160 172 164;
+  --line: 48 64 56;
+}
