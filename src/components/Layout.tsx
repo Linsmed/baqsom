@@ -1,8 +1,22 @@
-import { useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { ROLES, useStore, type Role } from '../store';
 import { SETTINGS } from '../settings';
 import { Logo } from './ui';
+import { Concierge } from './Concierge';
+import { useTour } from '../tourState';
+
+const Tour = lazy(() => import('./Tour'));
+
+function NetBadge() {
+  const o = useStore((s) => s.offline);
+  const [, tick] = useState(0);
+  useEffect(() => { const i = setInterval(() => tick((x) => x + 1), 1000); return () => clearInterval(i); }, []);
+  const off = o.sim || o.real;
+  if (off) return <span className="chip bg-red-100 text-red-800">Offline{o.queue.length ? ` (${o.queue.length} queued)` : ''}</span>;
+  if (Date.now() - o.syncedAt < 8000 && o.syncedN > 0) return <span className="chip bg-green-100 text-green-800">Synced ({o.syncedN})</span>;
+  return <span className="chip bg-green-100 text-green-800">Online</span>;
+}
 
 const NAV: [string, string][] = [
   ['/', 'Home'], ['/rooms', 'Rooms'], ['/amenities', 'Amenities'], ['/restaurant', 'Restaurant & Bar'], ['/events', 'Event Hall'],
@@ -11,12 +25,18 @@ const NAV: [string, string][] = [
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
-  const { role, setRole, theme, toggleTheme, reset, consent, acceptConsent } = useStore();
+  const { role, login, logout, theme, toggleTheme, reset, consent, acceptConsent, offline, setSim, setReal } = useStore();
+  const tour = useTour();
+  useEffect(() => {
+    const f = () => setReal(!navigator.onLine);
+    f(); window.addEventListener('online', f); window.addEventListener('offline', f);
+    return () => { window.removeEventListener('online', f); window.removeEventListener('offline', f); };
+  }, [setReal]);
   const nav = useNavigate();
   const loc = useLocation();
 
   const onRole = (r: Role) => {
-    setRole(r);
+    login(r);
     nav(r === 'guest' ? '/' : '/staff');
   };
   const onReset = () => {
@@ -56,6 +76,8 @@ export default function Layout() {
         <div className="border-t border-line bg-cream">
           <div className="container-x flex flex-wrap items-center gap-2 py-2 text-sm">
             <span className="chip bg-gold text-brand-dark dark:text-cream">Demo mode: sample data</span>
+            <NetBadge />
+            <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={offline.sim} onChange={(e) => setSim(e.target.checked)} /> Simulate offline</label>
             <label className="ml-auto flex items-center gap-2">
               <span className="text-ink-muted">Role</span>
               <select className="rounded-lg border border-line bg-surface px-2 py-2" value={role} onChange={(e) => onRole(e.target.value as Role)} aria-label="Switch role">
@@ -63,7 +85,9 @@ export default function Layout() {
               </select>
             </label>
             {role !== 'guest' && <Link to="/staff" className="font-semibold text-brand underline">My dashboard</Link>}
+            {role === 'guest' ? <Link to="/login" className="underline">Demo login</Link> : <button className="underline" onClick={() => { logout(); nav('/'); }}>Log out</button>}
             <Link to="/stay" className="font-semibold underline">My stay</Link>
+            <Link to="/myroom" className="font-semibold underline">My room</Link>
             <Link to="/manage" className="hidden underline sm:inline">Manage booking</Link>
             <button onClick={toggleTheme} className="rounded-lg border border-line px-3 py-2" aria-label="Toggle dark mode">{theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
             <button onClick={onReset} className="rounded-lg border border-line px-3 py-2">Reset demo</button>
@@ -89,6 +113,8 @@ export default function Layout() {
         </div>
       </footer>
 
+      <Concierge />
+      {tour.step !== null && <Suspense fallback={null}><Tour /></Suspense>}
       {!consent && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface p-4 shadow-lg print:hidden" role="dialog" aria-label="Privacy notice">
           <div className="container-x flex flex-wrap items-center gap-3 text-sm">

@@ -37,6 +37,13 @@ const Tasks = pick(ops, 'Tasks'); const LostFound = pick(ops, 'LostFound'); cons
 const MenuAdmin = pick(ops, 'MenuAdmin'); const Sales = pick(ops, 'Sales'); const Tickets = pick(ops, 'Tickets');
 const Messages = pick(adm, 'Messages'); const AuditLog = pick(adm, 'AuditLog'); const Feedback = pick(adm, 'Feedback'); const Inventory = pick(adm, 'Inventory'); const StaffPage = pick(adm, 'StaffPage');
 
+const sm = () => import('./pages/Smart');
+const MyRoom = pick(sm, 'MyRoom'); const SmartRooms = pick(sm, 'SmartRooms');
+const Login = pick(() => import('./pages/Login'), 'Login');
+const Facilities = pick(() => import('./pages/staff/Facilities'), 'Facilities'); const Insights = pick(() => import('./pages/staff/Insights'), 'Insights');
+const ex = () => import('./pages/staff/Extras');
+const Handovers = pick(ex, 'Handovers'); const Pricing = pick(ex, 'Pricing'); const Channels = pick(ex, 'Channels'); const Marketing = pick(ex, 'Marketing'); const Reviews = pick(ex, 'Reviews');
+
 const NotFound = () => (
   <div><Title>Page not found</Title><Link to="/" className="btn-primary">Back to home</Link></div>
 );
@@ -65,6 +72,8 @@ export default function App() {
           <Route path="/receipt/:ref/:pid" element={<Receipt />} />
           <Route path="/stay" element={<Stay />} />
           <Route path="/kiosk" element={<Kiosk />} />
+          <Route path="/myroom" element={<MyRoom />} />
+          <Route path="/login" element={<Login />} />
           <Route path="/staff" element={<Shell />}>
             <Route index element={<Staff />} />
             <Route path="calendar" element={<Calendar />} /><Route path="rooms" element={<RoomBoard />} />
@@ -74,6 +83,8 @@ export default function App() {
             <Route path="pos" element={<Pos />} /><Route path="kitchen" element={<Kitchen />} /><Route path="menu" element={<MenuAdmin />} /><Route path="sales" element={<Sales />} />
             <Route path="tickets" element={<Tickets />} /><Route path="inventory" element={<Inventory />} /><Route path="staff" element={<StaffPage />} />
             <Route path="feedback" element={<Feedback />} /><Route path="audit" element={<AuditLog />} />
+            <Route path="smartrooms" element={<SmartRooms />} /><Route path="facilities" element={<Facilities />} /><Route path="insights" element={<Insights />} />
+            <Route path="handovers" element={<Handovers />} /><Route path="pricing" element={<Pricing />} /><Route path="channels" element={<Channels />} /><Route path="marketing" element={<Marketing />} /><Route path="reviews" element={<Reviews />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

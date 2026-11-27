@@ -6,6 +6,7 @@ import {
   type Booking, type Enquiry, type Payment,
 } from './lib';
 import { SETTINGS } from './settings';
+import { actions3, applyRates, seed3 } from './p3';
 import {
   folioOf, LAUNDRY_PRICE, maxExtend, roomNo, floorOf, seedOps, sellable, stayTotal,
   type Audit, type Charge, type Corp, type Feedback, type HkTask, type Msg, type Order, type OrderStatus, type RoomState, type Ticket,
@@ -32,10 +33,10 @@ function seed() {
   const bookings = [
     mk('BQS-A1B2C3', 'r101', 'Chinedu Okafor', '+2348031234567', -1, 2, 1, ['breakfast'], 'Website'),
     mk('BQS-D4E5F6', 'r201', 'Aisha Bello', '+2348062345678', 0, 3, 2, ['breakfast', 'pickup'], 'Website'),
-    mk('BQS-G7H8J2', 'r102', 'Tunde Adeyemi', '+2347013456789', 2, 5, 2, [], 'Walk-in'),
+    mk('BQS-G7H8J2', 'r102', 'Tunde Adeyemi', '+2347013456789', 2, 5, 2, [], 'Travel agent'),
     mk('BQS-K3L4M5', 'r301', 'Ngozi Eze', '+2348054567890', 1, 4, 3, ['lateCheckout'], 'Website', 'WELCOME10'),
     mk('BQS-N6P7Q8', 'r401', 'Emeka Nwosu', '+2349025678901', 5, 8, 2, ['pickup', 'breakfast'], 'Phone'),
-    mk('BQS-R9S2T3', 'r202', 'Funke Adebayo', '+2348096789012', 3, 6, 2, [], 'Website'),
+    mk('BQS-R9S2T3', 'r202', 'Funke Adebayo', '+2348096789012', 3, 6, 2, [], 'Travel agent'),
     mk('BQS-U4V5W6', 'r103', 'Ibrahim Musa', '+2347037890123', 7, 9, 1, ['breakfast'], 'Corporate'),
     mk('BQS-X7Y8Z2', 'r203', 'Blessing Okoro', '+2348108901234', -2, 0, 2, [], 'Website'),
   ];
@@ -58,7 +59,7 @@ function seed() {
   const enquiries: Enquiry[] = [
     { id: 'ENQ-1', kind: 'Event hall', name: 'Adaeze Obi', phone: '+2348034445566', email: 'adaeze@example.ng', date: addDays(t, 60), guests: 150, message: 'Wedding reception, need catering quote.', at: new Date().toISOString() },
   ];
-  return { bookings, payments, enquiries, ...seedOps(bookings) };
+  return { bookings, payments, enquiries, ...seedOps(bookings), ...seed3() };
 }
 
 type State = ReturnType<typeof seed> & {
@@ -69,7 +70,7 @@ type State = ReturnType<typeof seed> & {
   cancelBooking: (ref: string) => Result<{ refund: number; kept: number }>;
   recordPayment: (p: Omit<Payment, 'id' | 'at' | 'txn'>) => Payment;
   addEnquiry: (e: Omit<Enquiry, 'id' | 'at'>) => void;
-} & ReturnType<typeof actions>;
+} & ReturnType<typeof actions> & ReturnType<typeof actions3>;
 
 export const useStore = create<State>()(
   persist(
@@ -83,8 +84,10 @@ export const useStore = create<State>()(
       },
       acceptConsent: () => set({ consent: true }),
       ...actions(set as Set, get),
+      ...actions3(set as never, get as never),
       reset: () => {
         document.documentElement.classList.remove('dark');
+        applyRates({});
         set({ ...seed(), role: 'guest', theme: 'light', consent: true });
       },
       createBooking: (n) => {
@@ -152,6 +155,7 @@ export const useStore = create<State>()(
     {
       name: 'baqsom-demo',
       version: 2,
+      onRehydrateStorage: () => (st) => { if (st?.rates) applyRates(st.rates); },
       partialize: (s) => Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v !== 'function')) as unknown as State,
     },
   ),

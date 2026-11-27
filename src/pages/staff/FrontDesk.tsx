@@ -192,6 +192,7 @@ export function BookingDetail() {
   );
 }
 
+import { LoyaltyCard } from './Extras';
 export function Guests() {
   const { bookings, charges, payments, notes, setNote } = useStore();
   const [sel, setSel] = useState('');
@@ -210,6 +211,7 @@ export function Guests() {
         <div className="card mt-4 space-y-3">
           <h3 className="text-lg font-bold text-brand">{stays[0].guestName}</h3>
           <p className="text-sm">{stays[0].email} · {stays[0].phone}</p>
+          <LoyaltyCard phone={stays[0].phone} />
           {stays.map((b) => <p key={b.ref} className="text-sm"><Link className="underline" to={`/staff/booking/${b.ref}`}>{b.ref}</Link> · Room {roomNo(b.roomId)} · {fmtDate(b.checkIn)} to {fmtDate(b.checkOut)} · {b.stage ?? b.status}</p>)}
           <label className="label" htmlFor="gn">Notes (preferences, VIP, allergies)</label>
           <textarea id="gn" className="input" rows={3} value={notes[sel] ?? ''} onChange={(e) => setNote(sel, e.target.value)} />

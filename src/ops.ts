@@ -143,6 +143,8 @@ export function seedOps(bookings: Booking[]) {
   ];
   const feedback: Feedback[] = [
     { id: 'FB-1', ref: 'BQS-X7Y8Z2', room: '203', guest: 'Blessing Okoro', rating: 5, comment: 'Lovely room and friendly staff.', kind: 'rating', status: 'resolved', at: iso(18, 0, -1) },
+    { id: 'FB-3', ref: 'BQS-Y3Z4A5', room: '302', guest: 'Kemi Balogun', rating: 4, comment: 'Comfortable bed and the AC works very well.', kind: 'rating', status: 'resolved', at: iso(20, 0, -1) },
+    { id: 'FB-4', ref: 'BQS-B6C7D8', room: '402', guest: 'Olumide Fashola', rating: 5, comment: 'Great jollof rice from room service. Fast Wi-Fi.', kind: 'rating', status: 'resolved', at: iso(14, 0, -1) },
     { id: 'FB-2', ref: 'BQS-A1B2C3', room: '101', guest: 'Chinedu Okafor', rating: 2, comment: 'Water pressure was low this morning.', kind: 'complaint', status: 'open', at: iso(7, 30) },
   ];
   const corporates: Corp[] = [

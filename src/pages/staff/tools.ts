@@ -23,5 +23,13 @@ export const TOOLS: Tool[] = [
   { path: 'staff', label: 'Staff and shifts', roles: [M, O] },
   { path: 'feedback', label: 'Complaints and ratings', roles: [M, O] },
   { path: 'audit', label: 'Audit log', roles: [M, O] },
+  { path: 'smartrooms', label: 'Smart rooms', roles: [R, M, T, H] },
+  { path: 'facilities', label: 'Power and security', roles: [T, M, O] },
+  { path: 'insights', label: 'Dashboard', roles: [M, O] },
+  { path: 'handovers', label: 'Concierge handovers', roles: [R, M] },
+  { path: 'pricing', label: 'Price suggestions', roles: [M] },
+  { path: 'channels', label: 'Booking channels', roles: [M, O] },
+  { path: 'marketing', label: 'Marketing', roles: [M] },
+  { path: 'reviews', label: 'Reviews', roles: [M, O] },
 ];
 export const toolsFor = (r: Role) => TOOLS.filter((t) => (t.roles as string[]).includes(r));

@@ -4,12 +4,14 @@ import { ROOM_TYPES } from '../data';
 import { addDays, fmt, todayISO } from '../lib';
 import { Placeholder } from '../components/ui';
 import { SETTINGS } from '../settings';
+import { useTour } from '../tourState';
 
 export function Home() {
   const nav = useNavigate();
   const [inD, setIn] = useState(addDays(todayISO(), 1));
   const [outD, setOut] = useState(addDays(todayISO(), 3));
   const [adults, setAdults] = useState(2);
+  const startTour = useTour((s) => s.start);
 
   return (
     <div className="space-y-12">
@@ -17,6 +19,7 @@ export function Home() {
         <p className="text-sm uppercase tracking-[0.3em] text-gold-soft">Ogijo, Ogun State</p>
         <h1 className="mt-3 max-w-2xl text-4xl font-bold sm:text-5xl">Warm Nigerian hospitality, between Lagos and Sagamu</h1>
         <p className="mt-4 max-w-xl opacity-90">Baqsom Hotel is under construction on the Sagamu-Ikorodu Road. Try our booking demo and see how your stay will work.</p>
+        <button className="btn-gold mt-6 !px-8 !py-4 text-lg" onClick={startTour}>▶ Start demo (guided tour)</button>
         <form
           className="mt-8 grid gap-3 rounded-2xl bg-surface p-4 text-ink sm:grid-cols-4"
           onSubmit={(e) => { e.preventDefault(); nav(`/book?in=${inD}&out=${outD}&adults=${adults}`); }}

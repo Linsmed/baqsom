@@ -7,6 +7,7 @@ import { useStore } from '../store';
 import { Notice, Title } from '../components/ui';
 import { H2, useNote } from '../components/bits';
 import { typeOf } from '../data';
+import { LoyaltyCard } from './staff/Extras';
 
 function useLookup() {
   const { bookings, setStayRef } = useStore();
@@ -59,6 +60,7 @@ export function Stay() {
       <Title sub={`${b.guestName} · ${fmtDate(b.checkIn)} to ${fmtDate(b.checkOut)} · ${typeOf(b.typeId).name}`}>My stay · {b.ref}</Title>
       <button className="text-sm underline" onClick={() => s.setStayRef(null)}>Look up a different booking</button>
       {note.node}
+      <div className="card"><LoyaltyCard phone={b.phone} /></div>
 
       {!b.stage && (
         <div className="card space-y-3">
